@@ -1,5 +1,7 @@
 name: Build APK
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -14,3 +16,10 @@ jobs:
         with:
           name: storage-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publish APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk storage.apk
+          gh release create "v$GITHUB_RUN_NUMBER" storage.apk --title "APK $GITHUB_RUN_NUMBER" --notes "Storage analyzer"
